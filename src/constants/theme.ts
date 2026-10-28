@@ -7,20 +7,29 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+// Piedmont pine for actions; red clay only for "last day" items.
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#1B2420',
+    background: '#F4F6F2',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E3E9E3',
+    textSecondary: '#55615A',
+    line: '#DCE3DC',
+    accent: '#1E5A43',
+    onAccent: '#FFFFFF',
+    warn: '#A4452C',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#E8EEE9',
+    background: '#111714',
+    backgroundElement: '#1B2420',
+    backgroundSelected: '#26322C',
+    textSecondary: '#A9B5AE',
+    line: '#2C3832',
+    accent: '#7CC4A2',
+    onAccent: '#0F1F18',
+    warn: '#F09A80',
   },
 } as const;
 
