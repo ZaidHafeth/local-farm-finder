@@ -44,3 +44,5 @@ example
 
 # agent tool state
 .omc/
+.wrangler/
+demo-video/

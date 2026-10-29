@@ -1,0 +1,8 @@
+// Web demo on Cloudflare Workers: the static files from `npx expo export --platform web`.
+// Deploy: npx expo export --platform web  →  npx wrangler deploy
+{
+  "name": "local-farm-finder",
+  "compatibility_date": "2026-09-01",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  "workers_dev": true
+}
