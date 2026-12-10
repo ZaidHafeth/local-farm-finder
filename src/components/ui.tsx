@@ -82,9 +82,9 @@ function LangToggle() {
   );
 }
 
-export function ItemRow({ item, now, lang }: { item: Item; now: Date; lang: Lang }) {
+export function ItemRow({ item, now, lang, timeZone }: { item: Item; now: Date; lang: Lang; timeZone?: string }) {
   const theme = useTheme();
-  const label = freshLabel(item, now, lang);
+  const label = freshLabel(item, now, lang, timeZone);
   const lastDay = label === strings[lang].lastDay;
   return (
     <View style={[styles.item, { borderTopColor: theme.line }]}>

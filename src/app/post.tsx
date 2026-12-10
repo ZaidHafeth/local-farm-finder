@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -12,13 +13,21 @@ import { parseWeek, type Item } from '@/lib/parse-week';
 import { useStore } from '@/lib/store';
 
 export default function PostScreen() {
-  const { lang, farms, publish } = useStore();
+  const { lang, farms, refresh, publish } = useStore();
   const theme = useTheme();
   const t = strings[lang];
-  const [farmId, setFarmId] = useState(farms[0].id);
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
+  const [picked, setPicked] = useState<string>();
+  const farmId = picked ?? farms[0]?.id;
+  const [code, setCode] = useState('');
   const [text, setText] = useState('');
   const [preview, setPreview] = useState<Item[] | null>(null);
-  const [published, setPublished] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState<'ok' | 'wrong-code' | 'error' | null>(null);
   const [remind, setRemind] = useState(false);
   const [remindNote, setRemindNote] = useState('');
 
@@ -43,12 +52,30 @@ export default function PostScreen() {
               label={f.name}
               selected={f.id === farmId}
               onPress={() => {
-                setFarmId(f.id);
-                setPublished(false);
+                setPicked(f.id);
+                setResult(null);
               }}
             />
           ))}
         </View>
+      </View>
+
+      <View style={styles.group}>
+        <ThemedText type="smallBold">{t.farmCode}</ThemedText>
+        <TextInput
+          value={code}
+          onChangeText={value => {
+            setCode(value);
+            setResult(null);
+          }}
+          autoCapitalize="none"
+          autoCorrect={false}
+          accessibilityLabel={t.farmCode}
+          style={[styles.code, { color: theme.text, borderColor: theme.line }]}
+        />
+        <ThemedText type="small" themeColor="textSecondary">
+          {t.codeHint}
+        </ThemedText>
       </View>
 
       <View style={[styles.bubble, { backgroundColor: theme.accent }]}>
@@ -57,7 +84,7 @@ export default function PostScreen() {
           value={text}
           onChangeText={value => {
             setText(value);
-            setPublished(false);
+            setResult(null);
           }}
           placeholder={t.placeholder}
           placeholderTextColor={theme.onAccent + 'B3'}
@@ -80,14 +107,18 @@ export default function PostScreen() {
           <View style={styles.actions}>
             <Button
               label={t.publish}
-              disabled={published}
-              onPress={() => {
-                publish(farmId, preview);
-                setPublished(true);
+              disabled={sending || result === 'ok' || !farmId || !code.trim()}
+              onPress={async () => {
+                if (!farmId) return;
+                setSending(true);
+                setResult(await publish(farmId, code.trim(), text));
+                setSending(false);
               }}
             />
           </View>
-          {published && <ThemedText style={{ color: theme.accent }}>{t.published}</ThemedText>}
+          {result === 'ok' && <ThemedText style={{ color: theme.accent }}>{t.published}</ThemedText>}
+          {result === 'wrong-code' && <ThemedText style={{ color: theme.warn }}>{t.wrongCode}</ThemedText>}
+          {result === 'error' && <ThemedText style={{ color: theme.warn }}>{t.postError}</ThemedText>}
         </ThemedView>
       )}
 
@@ -126,6 +157,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
   },
   input: { minHeight: 120, fontSize: 17, lineHeight: 24, textAlignVertical: 'top' },
+  code: { minHeight: 44, maxWidth: 240, fontSize: 17, borderWidth: 1.5, borderRadius: 12, paddingHorizontal: Spacing.three },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.two },
   card: { borderRadius: 16, padding: Spacing.three, gap: Spacing.two },
   remind: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.three },
